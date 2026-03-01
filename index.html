@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vetrivel Muthusamy — Test Architect → Solution Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,200;0,300;0,400;0,600;0,700;0,800;1,300&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:       #050c18;
+  --bg2:      #080f1e;
+  --bg3:      #0d1829;
+  --card:     #0a1422;
+  --border:   #0e2540;
+  --border2:  #0a1c35;
+  --cyan:     #00d4ff;
+  --cyan2:    #00a8cc;
+  --cyan-dim: #004466;
+  --cyan-glow:rgba(0,212,255,0.15);
+  --green:    #00ff88;
+  --green2:   #00cc6a;
+  --green-dim:#004422;
+  --orange:   #ff7c2a;
+  --orange2:  #e05a00;
+  --purple:   #a855f7;
+  --text:     #c8dff0;
+  --text2:    #6a8aaa;
+  --text3:    #2a4a6a;
+  --white:    #e8f4ff;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Exo 2',sans-serif;
+  font-size:15px;
+  overflow-x:hidden;
+  cursor:none;
+}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ── CURSOR ── */
+.cur{position:fixed;width:10px;height:10px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--cyan);}
+.cur-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(0,212,255,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+
+/* ── BG CANVAS ── */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.45;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:58px;
+  background:rgba(5,12,24,0.93);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 48px;
+}
+.nav-logo{
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;color:var(--cyan);text-decoration:none;
+  display:flex;align-items:center;gap:10px;letter-spacing:.05em;flex-shrink:0;
+}
+.nav-logo-icon{
+  width:28px;height:28px;border:1px solid var(--cyan-dim);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:rgba(0,212,255,0.05);
+}
+.nav-links{display:flex;gap:0;list-style:none;margin:0 auto;}
+.nav-links a{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text2);text-decoration:none;
+  padding:8px 14px;transition:color .2s;
+  border-right:1px solid var(--border);display:flex;align-items:center;gap:5px;
+}
+.nav-links a:first-child{border-left:1px solid var(--border);}
+.nav-links a:hover{color:var(--cyan);}
+.nav-links a .dot{width:4px;height:4px;border-radius:50%;background:var(--text3);transition:all .2s;}
+.nav-links a:hover .dot{background:var(--cyan);box-shadow:0 0 5px var(--cyan);}
+.nav-ping{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green2);
+  border:1px solid var(--green-dim);padding:5px 12px;border-radius:2px;
+  background:rgba(0,255,136,.03);letter-spacing:.08em;
+}
+.ping-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:ping 2s infinite;}
+@keyframes ping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:80px 48px 60px;position:relative;z-index:1;gap:60px;
+}
+.hero-left{flex:1;max-width:680px;}
+.hero-path{
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);
+  letter-spacing:.1em;margin-bottom:24px;display:flex;align-items:center;gap:6px;
+  opacity:0;animation:fadeUp .6s forwards .1s;
+}
+.hero-path span{color:var(--cyan2);}
+.hero-label{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.2em;
+  color:var(--cyan);text-transform:uppercase;margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;animation:fadeUp .6s forwards .2s;
+}
+.hero-label::before{content:'';width:28px;height:1px;background:var(--cyan);}
+.hero-name{
+  font-size:clamp(36px,4.5vw,66px);font-weight:800;line-height:1;
+  letter-spacing:-.02em;color:var(--white);margin-bottom:10px;
+  opacity:0;animation:fadeUp .8s forwards .32s;
+}
+.hero-name .hl{color:transparent;-webkit-text-stroke:1px var(--cyan);}
+.hero-title{
+  font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.3vw,14px);
+  color:var(--cyan2);letter-spacing:.05em;margin-bottom:28px;
+  opacity:0;animation:fadeUp .7s forwards .48s;
+  line-height:1.7;
+}
+.hero-title .sep{color:var(--text3);margin:0 8px;}
+.hero-title .arrow{color:var(--orange);margin:0 8px;}
+.hero-desc{
+  font-size:15px;line-height:1.85;color:var(--text2);max-width:560px;margin-bottom:36px;
+  padding-left:16px;border-left:2px solid var(--cyan-dim);
+  opacity:0;animation:fadeUp .7s forwards .62s;
+}
+.hero-desc strong{color:var(--text);font-weight:600;}
+.hero-desc em{color:var(--cyan);font-style:normal;}
+.hero-cta{
+  display:flex;gap:14px;align-items:center;
+  opacity:0;animation:fadeUp .6s forwards .76s;
+}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;background:var(--cyan);color:#050c18;
+  font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;text-decoration:none;padding:12px 24px;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);
+  transition:all .2s;
+}
+.btn-primary:hover{background:var(--green);box-shadow:0 0 28px rgba(0,255,136,.3);transform:translateY(-2px);}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;color:var(--cyan2);text-decoration:none;
+  font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  padding:12px 20px;border:1px solid var(--cyan-dim);transition:all .2s;
+}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan);}
+.hero-stats{
+  display:flex;gap:0;margin-top:44px;border:1px solid var(--border);
+  opacity:0;animation:fadeUp .6s forwards .9s;
+}
+.hero-stat{
+  flex:1;padding:16px 20px;border-right:1px solid var(--border);position:relative;
+}
+.hero-stat:last-child{border-right:none;}
+.hero-stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--cyan),transparent);opacity:0;transition:opacity .3s;
+}
+.hero-stat:hover::before{opacity:1;}
+.hs-num{font-family:'Share Tech Mono',monospace;font-size:22px;font-weight:600;color:var(--cyan);display:block;margin-bottom:3px;}
+.hs-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);}
+
+/* ── HERO RIGHT ── */
+.hero-diagram{width:420px;flex-shrink:0;opacity:0;animation:fadeIn 1.2s forwards .8s;position:relative;z-index:1;}
+#netCanvas{width:100%;height:460px;display:block;}
+
+/* ── SHARED SECTION ── */
+section{padding:88px 48px;position:relative;z-index:1;}
+.sec-eyebrow{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--cyan);
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.sec-eyebrow::before{content:'';width:22px;height:1px;background:var(--cyan);}
+.sec-title{
+  font-size:clamp(26px,3.2vw,42px);font-weight:800;color:var(--white);
+  letter-spacing:-.02em;margin-bottom:54px;line-height:1;
+}
+.sec-title span{color:var(--cyan);}
+
+/* ── STORY / ABOUT ── */
+.about-section{background:var(--bg2);}
+.about-grid{display:grid;grid-template-columns:1fr 330px;gap:56px;align-items:start;}
+.about-body{font-size:15px;line-height:1.9;color:var(--text2);}
+.about-body p+p{margin-top:18px;}
+.about-body strong{color:var(--white);font-weight:700;}
+.about-body em{color:var(--cyan);font-style:normal;}
+
+/* Career arc */
+.career-arc{
+  margin-top:36px;padding:0;
+  display:flex;flex-direction:column;gap:0;
+}
+.ca-row{
+  display:flex;align-items:stretch;gap:0;
+}
+.ca-line-col{
+  display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;
+}
+.ca-dot{
+  width:10px;height:10px;border-radius:50%;border:1.5px solid;flex-shrink:0;margin-top:4px;
+}
+.ca-dot.qa{border-color:var(--orange);background:rgba(255,124,42,.2);}
+.ca-dot.fs{border-color:var(--cyan);background:rgba(0,212,255,.2);}
+.ca-dot.arch{border-color:var(--green);background:rgba(0,255,136,.2);}
+.ca-dot.target{border-color:var(--purple);background:rgba(168,85,247,.2);}
+.ca-vert{width:1px;flex:1;background:var(--border);margin:2px 0;}
+.ca-content{flex:1;padding:0 0 28px 16px;}
+.ca-label{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:3px;
+}
+.ca-label.qa{color:var(--orange);}
+.ca-label.fs{color:var(--cyan);}
+.ca-label.arch{color:var(--green);}
+.ca-label.target{color:var(--purple);}
+.ca-detail{font-size:13px;color:var(--text2);line-height:1.5;}
+.ca-years{
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);margin-top:2px;
+}
+
+/* Info panel */
+.info-panel{background:var(--card);border:1px solid var(--border);overflow:hidden;}
+.ip-head{
+  background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 16px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.1em;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ip-led{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:ping 2s infinite;}
+.ip-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 16px;border-bottom:1px solid var(--border2);font-size:12px;
+}
+.ip-row:last-child{border-bottom:none;}
+.ip-key{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;}
+.ip-val{color:var(--text);font-weight:600;text-align:right;}
+.ip-val.cyan{color:var(--cyan);}
+.ip-val.green{color:var(--green);}
+.ip-val.orange{color:var(--orange);}
+.ip-val.purple{color:var(--purple);}
+
+/* ── SKILLS STACK ── */
+.stack-section{}
+.stack-layers{display:flex;flex-direction:column;gap:2px;}
+.stack-layer{
+  background:var(--card);border:1px solid var(--border);
+  display:grid;grid-template-columns:200px 1fr;overflow:hidden;transition:border-color .2s;
+}
+.stack-layer:hover{border-color:var(--cyan2);}
+.sl-label{
+  background:var(--bg3);border-right:1px solid var(--border);
+  padding:18px 22px;display:flex;flex-direction:column;justify-content:center;
+}
+.sl-name{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--cyan);margin-bottom:3px;
+}
+.sl-desc{font-size:11px;color:var(--text3);}
+.sl-tags{padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+.sl-tag{
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text2);
+  border:1px solid var(--border);padding:4px 11px;background:var(--bg2);
+  transition:all .2s;letter-spacing:.04em;
+}
+.stack-layer:hover .sl-tag{border-color:rgba(0,212,255,.2);color:var(--text);}
+.sl-tag.c{background:rgba(0,212,255,.06);border-color:var(--cyan-dim);color:var(--cyan);}
+.sl-tag.g{background:rgba(0,255,136,.05);border-color:var(--green-dim);color:var(--green2);}
+.sl-tag.o{background:rgba(255,124,42,.06);border-color:#4a2200;color:var(--orange);}
+.sl-tag.p{background:rgba(168,85,247,.06);border-color:#3a1a5a;color:var(--purple);}
+
+/* ── EXPERIENCE TIMELINE ── */
+.exp-section{background:var(--bg2);}
+.exp-timeline{display:flex;flex-direction:column;gap:2px;}
+.exp-card{
+  background:var(--card);border:1px solid var(--border);padding:32px 36px;
+  display:grid;grid-template-columns:1fr 180px;gap:36px;align-items:start;
+  position:relative;overflow:hidden;transition:all .2s;
+}
+.exp-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--cyan),var(--green));
+  opacity:0;transition:opacity .25s;
+}
+.exp-card:hover{border-color:var(--cyan2);}
+.exp-card:hover::before{opacity:1;}
+.exp-co{font-size:19px;font-weight:800;color:var(--white);margin-bottom:3px;}
+.exp-role{
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan2);
+  letter-spacing:.05em;margin-bottom:12px;
+}
+.exp-desc{font-size:13px;color:var(--text2);line-height:1.7;max-width:600px;margin-bottom:14px;}
+.exp-bullets{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.exp-bullet{font-size:13px;color:var(--text2);display:flex;align-items:baseline;gap:9px;}
+.exp-bullet::before{content:'▶';color:var(--cyan);font-size:7px;flex-shrink:0;margin-top:2px;}
+.exp-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.exp-chip{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);border:1px solid var(--border2);padding:3px 8px;}
+.exp-meta{text-align:right;}
+.exp-period{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:8px;}
+.exp-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;padding:4px 10px;border-radius:2px;
+}
+.badge-active{background:rgba(0,255,136,.08);border:1px solid var(--green-dim);color:var(--green2);}
+.badge-past{background:var(--bg3);border:1px solid var(--border);color:var(--text3);}
+
+/* ── TELECOM DOMAIN ── */
+.telecom-section{}
+.telecom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+.tc-card{
+  background:var(--card);border:1px solid var(--border);padding:28px;
+  position:relative;overflow:hidden;transition:all .25s;
+}
+.tc-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--cyan),transparent);opacity:0;transition:opacity .25s;
+}
+.tc-card:hover{border-color:var(--cyan2);}
+.tc-card:hover::after{opacity:1;}
+.tc-icon{
+  font-size:26px;margin-bottom:18px;width:48px;height:48px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+}
+.tc-title{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-bottom:5px;letter-spacing:.04em;}
+.tc-sub{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan2);margin-bottom:12px;}
+.tc-desc{font-size:12px;color:var(--text2);line-height:1.65;}
+.tc-exp{
+  margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--orange);letter-spacing:.08em;
+}
+
+/* ── ARCHITECT VALUE ── */
+.value-section{background:var(--bg2);}
+.value-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;}
+.val-card{
+  background:var(--card);border:1px solid var(--border);padding:30px;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.val-card:hover{border-color:var(--cyan);}
+.val-num{
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan);
+  letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.val-num::before{content:'';width:16px;height:1px;background:var(--cyan);}
+.val-title{font-size:16px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.val-body{font-size:13px;color:var(--text2);line-height:1.7;}
+.val-body em{color:var(--cyan);font-style:normal;}
+
+/* ── VISION ── */
+.goal-section{
+  padding:88px 48px;text-align:center;
+  position:relative;overflow:hidden;z-index:1;
+}
+.goal-section::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(0,212,255,.04) 0%,transparent 65%);
+  pointer-events:none;
+}
+.goal-eyebrow{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--orange);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.goal-eyebrow::before,.goal-eyebrow::after{content:'';width:40px;height:1px;background:var(--orange);}
+.goal-title{
+  font-size:clamp(30px,4.5vw,58px);font-weight:800;color:var(--white);
+  letter-spacing:-.02em;line-height:1.05;margin-bottom:18px;
+}
+.goal-title em{color:transparent;-webkit-text-stroke:1px var(--cyan);font-style:normal;}
+.goal-desc{
+  font-size:15px;color:var(--text2);max-width:640px;margin:0 auto 52px;line-height:1.8;
+}
+.goal-desc strong{color:var(--white);}
+
+/* Roadmap */
+.roadmap{display:flex;align-items:center;justify-content:center;gap:0;max-width:960px;margin:0 auto 56px;}
+.rm-node{
+  background:var(--card);border:1px solid var(--border);
+  padding:18px 16px;text-align:center;min-width:148px;
+  position:relative;transition:all .2s;
+}
+.rm-node:hover{border-color:var(--cyan);}
+.rm-node.done{border-color:var(--orange);background:rgba(255,124,42,.05);}
+.rm-node.now{border-color:var(--green);background:rgba(0,255,136,.05);}
+.rm-node.target{border-color:var(--cyan);background:rgba(0,212,255,.05);}
+.rm-icon{font-size:22px;margin-bottom:8px;}
+.rm-year{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:4px;}
+.rm-label{font-family:'Share Tech Mono',monospace;font-size:10px;line-height:1.4;letter-spacing:.04em;}
+.rm-label.done{color:var(--orange);}
+.rm-label.now{color:var(--green);}
+.rm-label.target{color:var(--cyan);}
+.rm-arrow{color:var(--text3);font-size:16px;padding:0 4px;flex-shrink:0;}
+
+/* Why SA */
+.why-box{
+  display:inline-block;
+  background:var(--card);border:1px solid var(--border);
+  padding:28px 36px;max-width:700px;text-align:left;
+}
+.why-title{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--orange);margin-bottom:16px;
+}
+.why-list{display:flex;flex-direction:column;gap:8px;}
+.why-item{font-size:13px;color:var(--text2);display:flex;gap:10px;align-items:baseline;}
+.why-item::before{content:'◈';color:var(--cyan);flex-shrink:0;font-size:9px;}
+
+/* ── CONTACT ── */
+.contact-section{
+  background:var(--bg2);
+  padding:88px 48px;text-align:center;position:relative;z-index:1;
+}
+.contact-headline{
+  font-size:clamp(28px,4vw,52px);font-weight:800;color:var(--white);
+  letter-spacing:-.02em;line-height:1.1;margin-bottom:14px;
+}
+.contact-headline em{color:var(--cyan);font-style:normal;}
+.contact-sub{
+  font-size:15px;color:var(--text2);max-width:500px;
+  margin:0 auto 48px;line-height:1.7;
+}
+.contact-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:36px;}
+.contact-link{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text2);text-decoration:none;
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.06em;
+  padding:12px 20px;transition:all .2s;
+}
+.contact-link:hover{border-color:var(--cyan);color:var(--cyan);}
+.contact-link .icon{font-size:14px;}
+.open-box{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(0,255,136,.06);border:1px solid var(--green-dim);
+  padding:10px 24px;border-radius:2px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--green2);letter-spacing:.08em;
+}
+
+footer{
+  padding:20px 48px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:1;
+}
+footer p{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.rd1{transition-delay:.1s;}.rd2{transition-delay:.2s;}
+.rd3{transition-delay:.3s;}.rd4{transition-delay:.4s;}
+
+@media(max-width:1050px){
+  .hero{flex-direction:column;padding:90px 28px 60px;gap:40px;}
+  .hero-diagram{width:100%;max-width:460px;margin:0 auto;}
+  section{padding:70px 28px;}
+  .about-grid{grid-template-columns:1fr;}
+  .telecom-grid{grid-template-columns:1fr 1fr;}
+  .exp-card{grid-template-columns:1fr;}
+  .exp-meta{text-align:left;display:flex;gap:12px;align-items:center;}
+  .value-grid{grid-template-columns:1fr;}
+  .stack-layer{grid-template-columns:1fr;}
+  .sl-label{border-right:none;border-bottom:1px solid var(--border);}
+  nav{padding:0 22px;}
+  footer{flex-direction:column;gap:6px;padding:16px 22px;text-align:center;}
+  .roadmap{flex-direction:column;align-items:center;}
+  .rm-arrow{transform:rotate(90deg);}
+}
+@media(max-width:640px){
+  .nav-links{display:none;}
+  .telecom-grid{grid-template-columns:1fr;}
+  .hero-stats{flex-wrap:wrap;}
+  .hero-stat{min-width:45%;}
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">◈</div>
+    vetrivel.arch
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about"><span class="dot"></span>Story</a></li>
+    <li><a href="#stack"><span class="dot"></span>Skills</a></li>
+    <li><a href="#experience"><span class="dot"></span>Experience</a></li>
+    <li><a href="#telecom"><span class="dot"></span>Telecom</a></li>
+    <li><a href="#goal"><span class="dot"></span>Vision</a></li>
+    <li><a href="#contact"><span class="dot"></span>Contact</a></li>
+  </ul>
+  <div class="nav-ping"><div class="ping-dot"></div>Open to Architect Roles</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-path">
+      <span>QA Engineer</span><span style="color:var(--text3)"> → </span>
+      <span>Full Stack</span><span style="color:var(--text3)"> → </span>
+      <span>Test Architect</span><span style="color:var(--text3)"> → </span>
+      <span style="color:var(--orange)">Solution Architect</span>
+    </div>
+    <div class="hero-label">11+ Years · Telecom · OSS/BSS · Global</div>
+    <h1 class="hero-name">Vetrivel<br><span class="hl">Muthusamy</span></h1>
+    <div class="hero-title">
+      Test Architect & Lead
+      <span class="arrow">→</span>
+      Solution Architect
+      <span class="sep">//</span>
+      Telecom OSS/BSS
+    </div>
+    <p class="hero-desc">
+      <strong>11+ years</strong> transforming complex systems into quality products. Started as a <em>QA Engineer in Telecom</em>, collaborated with stakeholders across <strong>Europe & the US</strong>, became a <em>Test Architect</em>, and expanded into <strong>Full Stack Development</strong>. Now targeting <em>Solution Architecture</em> — with the rare combination of end-to-end system knowledge, domain depth, and technical breadth.
+    </p>
+    <div class="hero-cta">
+      <a href="#experience" class="btn-primary">▶ Full Timeline</a>
+      <a href="#goal" class="btn-secondary">◈ Why Solution Architect</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hs-num">11+</span>
+        <div class="hs-label">Years Exp.</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hs-num">QA→SA</span>
+        <div class="hs-label">Career Arc</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hs-num">EU·US</span>
+        <div class="hs-label">Stakeholders</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hs-num">MNS</span>
+        <div class="hs-label">Telecom Domain</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-diagram">
+    <canvas id="netCanvas"></canvas>
+  </div>
+</section>
+
+<!-- STORY / ABOUT -->
+<section id="about" class="about-section">
+  <div class="sec-eyebrow reveal">01 · Story</div>
+  <div class="sec-title reveal">A Career Built on <span>Systems Thinking</span></div>
+  <div class="about-grid">
+    <div class="about-body reveal rd1">
+      <p>My journey is not a straight line — it's an <strong>architecture</strong>. I started as a <em>Software QA Engineer</em>, embedded in Telecom and MNS environments, learning how network systems break, how software fails at scale, and what quality actually means when your customers are telcos across Europe and the US.</p>
+      <p>For <strong>7 years</strong> I lived inside OSS/BSS platforms, worked with <em>multiple MNS vendors</em>, managed test cycles across global stakeholder groups, and developed an intimate understanding of how telecom business processes map to software systems. That domain depth is rare and hard to replicate.</p>
+      <p>Recognising the ceiling, I deliberately invested in <em>Full Stack Development</em> — learning Java, Spring Boot, React, cloud infrastructure, and microservices architecture. Not to become a developer, but to <strong>speak the language of the engineers I now need to lead</strong>.</p>
+      <p>Today, as <em>Test Architect & Lead</em> at Capgemini, I design quality architectures, set standards across teams, and bridge business requirements to technical delivery. The next step is <strong>Solution Architect</strong> — and my background makes that transition more natural than most.</p>
+
+      <div class="career-arc">
+        <div class="ca-row">
+          <div class="ca-line-col"><div class="ca-dot qa"></div><div class="ca-vert"></div></div>
+          <div class="ca-content">
+            <div class="ca-label qa">Phase 1 — QA Foundation</div>
+            <div class="ca-detail">Software QA Engineer across Telecom MNS companies. Functional, regression, API, and system testing. Deep OSS/BSS domain knowledge. European & US stakeholder management.</div>
+            <div class="ca-years">2014 – 2021 · 7 years</div>
+          </div>
+        </div>
+        <div class="ca-row">
+          <div class="ca-line-col"><div class="ca-dot fs"></div><div class="ca-vert"></div></div>
+          <div class="ca-content">
+            <div class="ca-label fs">Phase 2 — Full Stack Expansion</div>
+            <div class="ca-detail">Self-directed learning in Java, Spring Boot, React, cloud platforms, and microservices. Technical credibility to complement domain expertise.</div>
+            <div class="ca-years">2020 – 2022 · parallel track</div>
+          </div>
+        </div>
+        <div class="ca-row">
+          <div class="ca-line-col"><div class="ca-dot arch"></div><div class="ca-vert"></div></div>
+          <div class="ca-content">
+            <div class="ca-label arch">Phase 3 — Architecture Leadership</div>
+            <div class="ca-detail">Test Architect & Lead at Capgemini. Designing QA frameworks, leading teams, driving standards across enterprise engagements.</div>
+            <div class="ca-years">2022 – Present</div>
+          </div>
+        </div>
+        <div class="ca-row">
+          <div class="ca-line-col"><div class="ca-dot target"></div></div>
+          <div class="ca-content">
+            <div class="ca-label target">Target — Solution Architect</div>
+            <div class="ca-detail">OSS/BSS Solution Architecture. End-to-end system design. Telecom transformation programs. Technical leadership across global delivery.</div>
+            <div class="ca-years">Next role →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-panel reveal rd2">
+      <div class="ip-head"><span>// vetrivel.profile</span><div class="ip-led"></div></div>
+      <div class="ip-row"><span class="ip-key">name</span><span class="ip-val">Vetrivel Muthusamy</span></div>
+      <div class="ip-row"><span class="ip-key">location</span><span class="ip-val">Bengaluru, India</span></div>
+      <div class="ip-row"><span class="ip-key">current_role</span><span class="ip-val cyan">Test Architect & Lead</span></div>
+      <div class="ip-row"><span class="ip-key">experience</span><span class="ip-val cyan">11+ Years</span></div>
+      <div class="ip-row"><span class="ip-key">domain</span><span class="ip-val orange">Telecom OSS/BSS</span></div>
+      <div class="ip-row"><span class="ip-key">global_exp</span><span class="ip-val">Europe · US</span></div>
+      <div class="ip-row"><span class="ip-key">target_role</span><span class="ip-val purple">Solution Architect</span></div>
+      <div class="ip-row"><span class="ip-key">status</span><span class="ip-val green">● Open to Roles</span></div>
+      <div class="ip-row"><span class="ip-key">remote</span><span class="ip-val green">✓ Yes</span></div>
+      <div class="ip-row"><span class="ip-key">email</span><span class="ip-val" style="font-size:10px;">vetrivelm02@gmail.com</span></div>
+      <div class="ip-row"><span class="ip-key">linkedin</span><span class="ip-val" style="font-size:10px;">in/vetrivelm</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS STACK -->
+<section id="stack">
+  <div class="sec-eyebrow reveal">02 · Capabilities</div>
+  <div class="sec-title reveal">Skills Stack — <span>Full Spectrum</span></div>
+  <div class="stack-layers">
+    <div class="stack-layer reveal">
+      <div class="sl-label"><div class="sl-name">Architecture</div><div class="sl-desc">System Design</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag c">Test Architecture</span>
+        <span class="sl-tag c">Solution Design</span>
+        <span class="sl-tag">QA Frameworks</span>
+        <span class="sl-tag">Microservices</span>
+        <span class="sl-tag">API Design</span>
+        <span class="sl-tag">SDLC / STLC</span>
+        <span class="sl-tag">Risk Analysis</span>
+      </div>
+    </div>
+    <div class="stack-layer reveal rd1">
+      <div class="sl-label"><div class="sl-name">QA & Testing</div><div class="sl-desc">Core Expertise · 11 yrs</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag c">Functional Testing</span>
+        <span class="sl-tag c">Regression Testing</span>
+        <span class="sl-tag c">API Testing</span>
+        <span class="sl-tag">System Testing</span>
+        <span class="sl-tag">Integration Testing</span>
+        <span class="sl-tag">Usability Testing</span>
+        <span class="sl-tag">UAT</span>
+        <span class="sl-tag">Post-Release Validation</span>
+        <span class="sl-tag">RCA</span>
+        <span class="sl-tag">Test Planning</span>
+        <span class="sl-tag">Defect Mgmt</span>
+      </div>
+    </div>
+    <div class="stack-layer reveal rd2">
+      <div class="sl-label"><div class="sl-name">Full Stack</div><div class="sl-desc">Dev · Self-taught</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag o">Java</span>
+        <span class="sl-tag o">Spring Boot</span>
+        <span class="sl-tag">React</span>
+        <span class="sl-tag">Angular</span>
+        <span class="sl-tag">REST APIs</span>
+        <span class="sl-tag">Microservices</span>
+        <span class="sl-tag">SQL</span>
+        <span class="sl-tag">NoSQL</span>
+        <span class="sl-tag">Docker</span>
+        <span class="sl-tag">AWS</span>
+        <span class="sl-tag">Kubernetes</span>
+      </div>
+    </div>
+    <div class="stack-layer reveal rd1">
+      <div class="sl-label"><div class="sl-name">Tools & Platforms</div><div class="sl-desc">Delivery Toolchain</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag">JIRA</span>
+        <span class="sl-tag">Confluence</span>
+        <span class="sl-tag">HP ALM</span>
+        <span class="sl-tag">Postman</span>
+        <span class="sl-tag">Wireshark</span>
+        <span class="sl-tag">SQL</span>
+        <span class="sl-tag">Selenium (Concepts)</span>
+        <span class="sl-tag">Git</span>
+      </div>
+    </div>
+    <div class="stack-layer reveal rd2">
+      <div class="sl-label"><div class="sl-name">Methodology</div><div class="sl-desc">Ways of Working</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag g">Agile / Scrum</span>
+        <span class="sl-tag">Waterfall</span>
+        <span class="sl-tag">SDLC / STLC</span>
+        <span class="sl-tag">Sprint Planning</span>
+        <span class="sl-tag">Stakeholder Mgmt</span>
+        <span class="sl-tag">Global Delivery</span>
+        <span class="sl-tag">Cross-functional Teams</span>
+      </div>
+    </div>
+    <div class="stack-layer reveal rd1">
+      <div class="sl-label"><div class="sl-name">Telecom Domain</div><div class="sl-desc">OSS/BSS · MNS</div></div>
+      <div class="sl-tags">
+        <span class="sl-tag p">OSS Systems</span>
+        <span class="sl-tag p">BSS Systems</span>
+        <span class="sl-tag p">MNS Platforms</span>
+        <span class="sl-tag">Network Mgmt</span>
+        <span class="sl-tag">Service Assurance</span>
+        <span class="sl-tag">Billing Systems</span>
+        <span class="sl-tag">TMForum APIs</span>
+        <span class="sl-tag">Fault Mgmt</span>
+        <span class="sl-tag">FCAPS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="exp-section">
+  <div class="sec-eyebrow reveal">03 · Experience</div>
+  <div class="sec-title reveal">Work History — <span>11+ Years</span></div>
+  <div class="exp-timeline">
+
+    <!-- Capgemini -->
+    <div class="exp-card reveal">
+      <div>
+        <div class="exp-co">Capgemini</div>
+        <div class="exp-role">Senior QA Engineer / Test Architect & Lead</div>
+        <p class="exp-desc">Leading quality architecture and test strategy for enterprise clients. Evolved from Senior QA into a Test Architect role, owning the full quality framework design, team leadership, and cross-stakeholder alignment.</p>
+        <div class="exp-bullets">
+          <div class="exp-bullet">Architected end-to-end test frameworks and quality standards adopted across delivery teams</div>
+          <div class="exp-bullet">Analyzed business requirements, wireframes, and functional designs to ensure testability and full coverage</div>
+          <div class="exp-bullet">Led functional, regression, usability, API, and non-functional testing across web-based enterprise applications</div>
+          <div class="exp-bullet">Performed root-cause analysis on critical defects, driving systemic fixes rather than symptom patches</div>
+          <div class="exp-bullet">Championed Agile quality practices — embedded in sprint planning, stand-ups, and retrospectives</div>
+          <div class="exp-bullet">Drove QA process improvement initiatives and documentation standards across the practice</div>
+        </div>
+        <div class="exp-chips">
+          <span class="exp-chip">Test Architecture</span><span class="exp-chip">JIRA</span>
+          <span class="exp-chip">Confluence</span><span class="exp-chip">Postman</span>
+          <span class="exp-chip">Agile/Scrum</span><span class="exp-chip">API Testing</span>
+          <span class="exp-chip">Regression</span><span class="exp-chip">RCA</span>
+        </div>
+      </div>
+      <div class="exp-meta">
+        <div class="exp-period">2022 — Present</div>
+        <div class="exp-badge badge-active">● Current</div>
+      </div>
+    </div>
+
+    <!-- Prodapt / Cognizant / Tech Mahindra / Accenture / Gapbridge -->
+    <div class="exp-card reveal rd1">
+      <div>
+        <div class="exp-co">Prodapt · Cognizant · Tech Mahindra · Accenture · Gapbridge</div>
+        <div class="exp-role">QA Engineer / Test Analyst — Telecom & MNS</div>
+        <p class="exp-desc">7 years embedded in Telecom, MNS, and enterprise QA — collaborating directly with stakeholders across Europe and the United States. Built deep expertise in OSS/BSS systems, network management platforms, and complex multi-vendor integration testing.</p>
+        <div class="exp-bullets">
+          <div class="exp-bullet">Delivered end-to-end testing across OSS/BSS, MNS platforms, and customer-facing telecom applications</div>
+          <div class="exp-bullet">Managed test engagements with multiple stakeholders across Europe and the US — bridging timezone, culture, and requirement gaps</div>
+          <div class="exp-bullet">Executed API validation, backend data verification, and full regression cycles across complex multi-vendor environments</div>
+          <div class="exp-bullet">Worked with UX, development, and product teams to validate mockups, workflows, and user journeys at enterprise scale</div>
+          <div class="exp-bullet">Supported UAT and post-deployment validation, directly interfacing with business stakeholders in global telecom organisations</div>
+          <div class="exp-bullet">Built and maintained comprehensive test documentation — from test strategy through execution reports and closure</div>
+        </div>
+        <div class="exp-chips">
+          <span class="exp-chip">OSS/BSS</span><span class="exp-chip">MNS</span>
+          <span class="exp-chip">HP ALM</span><span class="exp-chip">SQL</span>
+          <span class="exp-chip">Wireshark</span><span class="exp-chip">UAT</span>
+          <span class="exp-chip">Europe · US Stakeholders</span><span class="exp-chip">STLC</span>
+        </div>
+      </div>
+      <div class="exp-meta">
+        <div class="exp-period">2014 — 2022</div>
+        <div class="exp-badge badge-past">7 Years</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TELECOM DOMAIN -->
+<section id="telecom">
+  <div class="sec-eyebrow reveal">04 · Domain</div>
+  <div class="sec-title reveal">Telecom OSS/BSS — <span>Deep Domain</span></div>
+  <div class="telecom-grid">
+    <div class="tc-card reveal">
+      <div class="tc-icon">🔧</div>
+      <div class="tc-title">OSS — Operations Support</div>
+      <div class="tc-sub">Network Operations Layer</div>
+      <p class="tc-desc">Extensive testing experience across OSS platforms — network inventory, topology, fault management, and configuration systems. Understands how operations teams depend on quality OSS data.</p>
+      <div class="tc-exp">✦ 7+ years hands-on testing</div>
+    </div>
+    <div class="tc-card reveal rd1">
+      <div class="tc-icon">💰</div>
+      <div class="tc-title">BSS — Business Support</div>
+      <div class="tc-sub">Revenue & Customer Layer</div>
+      <p class="tc-desc">Deep familiarity with billing engines, CRM integration, product catalogues, and order management flows — validated from the inside through years of functional and regression testing.</p>
+      <div class="tc-exp">✦ Billing, CRM, Order Mgmt validated</div>
+    </div>
+    <div class="tc-card reveal rd2">
+      <div class="tc-icon">📡</div>
+      <div class="tc-title">MNS — Multi-vendor NMS</div>
+      <div class="tc-sub">Network Management Systems</div>
+      <p class="tc-desc">Tested across multiple MNS vendor platforms, understanding northbound/southbound interfaces, SNMP, network element communication, and element manager integration patterns.</p>
+      <div class="tc-exp">✦ Multi-vendor platform expertise</div>
+    </div>
+    <div class="tc-card reveal">
+      <div class="tc-icon">📊</div>
+      <div class="tc-title">Service Assurance</div>
+      <div class="tc-sub">SLA & Quality Management</div>
+      <p class="tc-desc">SLA verification, performance management testing, KPI validation, and fault correlation — ensuring service quality commitments are measurably met across enterprise telecom customers.</p>
+      <div class="tc-exp">✦ SLA testing for EU/US clients</div>
+    </div>
+    <div class="tc-card reveal rd1">
+      <div class="tc-icon">🌍</div>
+      <div class="tc-title">Global Stakeholder Delivery</div>
+      <div class="tc-sub">Europe & US Programmes</div>
+      <p class="tc-desc">Collaborated with multiple stakeholders across European and American time zones — managing requirements, test sign-offs, escalations, and status reporting for global telecom programmes.</p>
+      <div class="tc-exp">✦ Multi-region delivery experience</div>
+    </div>
+    <div class="tc-card reveal rd2">
+      <div class="tc-icon">📐</div>
+      <div class="tc-title">Standards & Frameworks</div>
+      <div class="tc-sub">TMForum · ETSI · FCAPS</div>
+      <p class="tc-desc">Working knowledge of FCAPS model, TMForum Open API frameworks, eTOM/SID business processes, and how standards govern OSS/BSS integration design in modern telecom architectures.</p>
+      <div class="tc-exp">✦ Standards-aware design approach</div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECT VALUE PROP -->
+<section id="value" class="value-section">
+  <div class="sec-eyebrow reveal">04b · Value Proposition</div>
+  <div class="sec-title reveal">What I Bring as an <span>Architect</span></div>
+  <div class="value-grid">
+    <div class="val-card reveal">
+      <div class="val-num">01</div>
+      <div class="val-title">System Quality by Design</div>
+      <p class="val-body">11 years of catching what breaks at the seams. I design solutions knowing <em>exactly where they'll fail</em> — and build quality gates in before the code is written. This is rare in an architect.</p>
+    </div>
+    <div class="val-card reveal rd1">
+      <div class="val-num">02</div>
+      <div class="val-title">Telecom Domain Fluency</div>
+      <p class="val-body">OSS, BSS, MNS, billing, service assurance — I've <em>tested them all</em>. I understand the data flows, integration points, and business rules that make telecom systems tick at enterprise scale.</p>
+    </div>
+    <div class="val-card reveal rd2">
+      <div class="val-num">03</div>
+      <div class="val-title">Global Stakeholder Credibility</div>
+      <p class="val-body">Years of managing requirements, escalations, and delivery sign-offs with <em>European and US stakeholders</em>. I know how to translate technical complexity into business decisions.</p>
+    </div>
+    <div class="val-card reveal rd3">
+      <div class="val-num">04</div>
+      <div class="val-title">Full Stack Technical Literacy</div>
+      <p class="val-body">Java, Spring Boot, microservices, cloud, and React — I speak <em>developer language fluently</em>. I can architect solutions and then sit with the engineering team to validate the design actually works.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section id="goal" class="goal-section">
+  <div class="goal-eyebrow reveal">05 · Vision</div>
+  <div class="goal-title reveal">Why <em>Solution Architect</em><br>is the Right Next Step</div>
+  <p class="goal-desc reveal rd1">
+    Solution Architecture is the natural apex of a career that spans <strong>QA depth, telecom domain mastery, full-stack technical breadth, and global stakeholder leadership</strong>. Not every architect has tested 15 systems before designing them.
+  </p>
+
+  <div class="roadmap reveal rd2">
+    <div class="rm-node done">
+      <div class="rm-icon">🔍</div>
+      <div class="rm-year">2014 – 2021</div>
+      <div class="rm-label done">QA Engineer<br>Telecom / MNS<br>EU + US</div>
+    </div>
+    <div class="rm-arrow">→</div>
+    <div class="rm-node done">
+      <div class="rm-icon">💻</div>
+      <div class="rm-year">2020 – 2022</div>
+      <div class="rm-label done">Full Stack Dev<br>Java · React<br>Cloud · Micro</div>
+    </div>
+    <div class="rm-arrow">→</div>
+    <div class="rm-node now">
+      <div class="rm-icon">⚙️</div>
+      <div class="rm-year">2022 – Now</div>
+      <div class="rm-label now">Test Architect<br>& Lead<br>Capgemini</div>
+    </div>
+    <div class="rm-arrow">→</div>
+    <div class="rm-node target">
+      <div class="rm-icon">◈</div>
+      <div class="rm-year">Next Role</div>
+      <div class="rm-label target">Solution<br>Architect<br>OSS/BSS</div>
+    </div>
+  </div>
+
+  <div class="why-box reveal rd3">
+    <div class="why-title">// why_solution_architect.md</div>
+    <div class="why-list">
+      <div class="why-item">11 years understanding <strong style="color:var(--white)">exactly how systems fail</strong> — invaluable when designing solutions that must not fail</div>
+      <div class="why-item">Telecom OSS/BSS domain depth that <strong style="color:var(--white)">most architects lack</strong> — you bring requirements, integration patterns, and business rules already mapped</div>
+      <div class="why-item">European and US stakeholder experience means <strong style="color:var(--white)">credibility in the room</strong> where architecture decisions are made</div>
+      <div class="why-item">Full Stack knowledge to <strong style="color:var(--white)">bridge business requirements to engineering teams</strong> — a Solution Architect's core skill</div>
+      <div class="why-item">Test Architect experience proves you can <strong style="color:var(--white)">own and lead a technical discipline</strong> at enterprise scale</div>
+      <div class="why-item">CSPO certification shows <strong style="color:var(--white)">product ownership mindset</strong> — solutions must serve business outcomes, not just technical elegance</div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION & CERTS -->
+<section style="background:var(--bg2);padding:60px 48px;position:relative;z-index:1;">
+  <div class="sec-eyebrow reveal">06 · Credentials</div>
+  <div class="sec-title reveal">Education & <span>Certifications</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;" class="reveal rd1">
+    <div style="background:var(--card);border:1px solid var(--border);padding:28px;display:flex;gap:16px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:26px;width:48px;height:48px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🎓</div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-bottom:4px;">MS – Computer Science</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan2);">Liverpool John Moores University</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Postgraduate qualification bringing academic rigour to software engineering and systems design.</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);padding:28px;display:flex;gap:16px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:26px;width:48px;height:48px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">📖</div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-bottom:4px;">BCA – Computer Applications</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan2);">Bharathidasan University</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Foundation in computing, software development, and application design.</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);padding:28px;display:flex;gap:16px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:26px;width:48px;height:48px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🏅</div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-bottom:4px;">Certified Scrum Product Owner (CSPO)</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--orange);">Scrum Alliance · Active</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Product ownership mindset — aligning architecture to business value delivery in Agile environments.</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);padding:28px;display:flex;gap:16px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:26px;width:48px;height:48px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">📐</div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-bottom:4px;">Agile & SDLC · SQL Basics</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green2);">Professional Certifications</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Technical and methodology credentials supporting full delivery lifecycle ownership.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="sec-eyebrow reveal" style="justify-content:center;">07 · Contact</div>
+  <div class="contact-headline reveal">Ready to Architect<br>the <em>Next Chapter</em></div>
+  <p class="contact-sub reveal rd1">
+    Open to Solution Architect, Technical Architect, and senior Architecture-track roles in Telecom, OSS/BSS, and enterprise technology. Available for global and remote opportunities.
+  </p>
+  <div class="contact-links reveal rd2">
+    <a href="mailto:vetrivelm02@gmail.com" class="contact-link">
+      <span class="icon">📧</span> vetrivelm02@gmail.com
+    </a>
+    <a href="https://linkedin.com/in/vetrivelm" target="_blank" class="contact-link">
+      <span class="icon">💼</span> linkedin.com/in/vetrivelm
+    </a>
+    <a href="tel:+919916008877" class="contact-link">
+      <span class="icon">📞</span> +91 9916008877
+    </a>
+  </div>
+  <div class="open-box reveal rd3">
+    <div class="ping-dot"></div>
+    Open to Opportunities · Bengaluru, India · Remote Available
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Vetrivel Muthusamy · Test Architect & Lead → Solution Architect</p>
+  <p>Signal strength: EXCELLENT · 11+ years in system</p>
+</footer>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* BG CANVAS */
+const bgC=document.getElementById('bgCanvas'),bgCtx=bgC.getContext('2d');
+let bgW,bgH,pts=[];
+function resizeBg(){bgW=bgC.width=window.innerWidth;bgH=bgC.height=window.innerHeight;}
+resizeBg();window.addEventListener('resize',resizeBg);
+class BgPt{constructor(){this.reset();}reset(){this.x=Math.random()*bgW;this.y=Math.random()*bgH;this.vx=(Math.random()-.5)*.28;this.vy=(Math.random()-.5)*.28;this.r=Math.random()*1.2+.4;this.alpha=Math.random()*.4+.15;}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>bgW||this.y<0||this.y>bgH)this.reset();}draw(){bgCtx.beginPath();bgCtx.arc(this.x,this.y,this.r,0,Math.PI*2);bgCtx.fillStyle=`rgba(0,212,255,${this.alpha})`;bgCtx.fill();}}
+for(let i=0;i<70;i++)pts.push(new BgPt());
+function drawBg(){
+  bgCtx.clearRect(0,0,bgW,bgH);
+  pts.forEach(p=>p.update());
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<130){bgCtx.beginPath();bgCtx.moveTo(pts[i].x,pts[i].y);bgCtx.lineTo(pts[j].x,pts[j].y);bgCtx.strokeStyle=`rgba(0,212,255,${.1*(1-d/130)})`;bgCtx.lineWidth=.4;bgCtx.stroke();}}
+  pts.forEach(p=>p.draw());
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* NETWORK CANVAS */
+const nc=document.getElementById('netCanvas'),nctx=nc.getContext('2d');
+function resizeNet(){nc.width=nc.offsetWidth||420;nc.height=460;}
+resizeNet();window.addEventListener('resize',resizeNet);
+
+const NODES=[
+  {id:'CLIENT', x:.5,  y:.06, label:'EU/US Clients',   icon:'🌍', color:'#ff7c2a'},
+  {id:'SA',     x:.5,  y:.24, label:'Solution Arch.',   icon:'◈',  color:'#a855f7'},
+  {id:'OSS',    x:.2,  y:.44, label:'OSS Layer',        icon:'🔧', color:'#00d4ff'},
+  {id:'BSS',    x:.8,  y:.44, label:'BSS Layer',        icon:'💰', color:'#00d4ff'},
+  {id:'QA',     x:.5,  y:.44, label:'QA Architecture',  icon:'✓',  color:'#00ff88'},
+  {id:'JAVA',   x:.2,  y:.7,  label:'Java Backend',     icon:'☕', color:'#ff7c2a'},
+  {id:'CLOUD',  x:.5,  y:.7,  label:'AWS Cloud',        icon:'☁️', color:'#00ff88'},
+  {id:'MNS',    x:.8,  y:.7,  label:'MNS Platform',     icon:'📡', color:'#00d4ff'},
+];
+const EDGES=[
+  ['CLIENT','SA'],['SA','OSS'],['SA','BSS'],['SA','QA'],
+  ['OSS','JAVA'],['OSS','MNS'],['BSS','CLOUD'],['QA','JAVA'],
+  ['QA','CLOUD'],['MNS','CLOUD'],['JAVA','CLOUD'],
+];
+const pkts=[];
+EDGES.forEach(([a,b])=>pkts.push({from:a,to:b,progress:Math.random(),speed:.004+Math.random()*.004}));
+let t2=0;
+function getPos(id){const n=NODES.find(n=>n.id===id);return{x:n.x*nc.width,y:n.y*nc.height};}
+function drawNet(){
+  nctx.clearRect(0,0,nc.width,nc.height);t2+=.01;
+  EDGES.forEach(([a,b])=>{
+    const p1=getPos(a),p2=getPos(b);
+    nctx.beginPath();nctx.moveTo(p1.x,p1.y);nctx.lineTo(p2.x,p2.y);
+    nctx.strokeStyle='rgba(0,212,255,0.1)';nctx.lineWidth=1;nctx.stroke();
+  });
+  pkts.forEach(pk=>{
+    pk.progress+=pk.speed;if(pk.progress>1)pk.progress=0;
+    const p1=getPos(pk.from),p2=getPos(pk.to);
+    const x=p1.x+(p2.x-p1.x)*pk.progress,y=p1.y+(p2.y-p1.y)*pk.progress;
+    nctx.beginPath();nctx.arc(x,y,2.5,0,Math.PI*2);
+    nctx.fillStyle='rgba(0,212,255,0.9)';nctx.shadowBlur=7;nctx.shadowColor='#00d4ff';
+    nctx.fill();nctx.shadowBlur=0;
+  });
+  NODES.forEach((n,i)=>{
+    const x=n.x*nc.width,y=n.y*nc.height;
+    const pulse=Math.sin(t2*1.8+i)*.5+.5;
+    // Glow
+    nctx.beginPath();nctx.arc(x,y,20+pulse*5,0,Math.PI*2);
+    let gc=n.color==='#ff7c2a'?`rgba(255,124,42,${.06+pulse*.07})`:n.color==='#00ff88'?`rgba(0,255,136,${.05+pulse*.07})`:n.color==='#a855f7'?`rgba(168,85,247,${.07+pulse*.08})`:`rgba(0,212,255,${.05+pulse*.07})`;
+    nctx.strokeStyle=gc;nctx.lineWidth=1;nctx.stroke();
+    // Circle
+    nctx.beginPath();nctx.arc(x,y,17,0,Math.PI*2);
+    nctx.fillStyle='#0a1422';nctx.fill();
+    nctx.strokeStyle=n.color;nctx.lineWidth=1.5;nctx.stroke();
+    // Icon/text
+    if(n.icon==='◈'){nctx.font='13px monospace';nctx.fillStyle=n.color;}
+    else{nctx.font='12px serif';nctx.fillStyle='#fff';}
+    nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText(n.icon,x,y);
+    // Label
+    nctx.font='9px Share Tech Mono,monospace';nctx.fillStyle=n.color;
+    nctx.fillText(n.label,x,y+28);
+  });
+  requestAnimationFrame(drawNet);
+}
+drawNet();
+
+/* SCROLL REVEAL */
+const reveals=document.querySelectorAll('.reveal');
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.07});
+reveals.forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>
